@@ -45,11 +45,29 @@
       "politic|trump|drumpf|elon|musk|liberal|conservative|democrat|republican|sanders|bernie|clinton|libertarian|socialis[mt]|anarch",
       "peterexplains|explainthejoke",
       "zzz|buddy|gta|leaks|nfl|salt",
-      "india|bolly|ollywood",
+      "india|bolly|ollywood|bharat|kolly|mumbai|delhi|pune|maharashtra|cricket|ipl",
       "facebook|twitter|bluesky|linkedin|youtube|tiktok",
-      "news"
+      "news",
+      "diaries|sports|sto(c|n)k|official|fortnite",
+      "waifu|weeb|yuri|manh?wa|manhua|hatethissmug",
+      "nikki|umamusume|gacha|arknights|limbus",
+      "cyberpunk|baldursgate|bg3|hollowknight|silksong|monsterhunter",
+      "kitten|gatos|orangebraincell",
+      "taylor|swift|housewives|vanderpump|popculture|popheads|celeb|kpop",
+      "nostalgia|millennials|xennials|genx|generation",
+      "capitalis[mt]|epstein|ukraine|palestine|biden|leopards",
+      "comebacks|murderedbywords|tumblr",
+      "wwe|wrasslin|squaredcircle|superstonk|streetbets",
+      "pinoy|chismis|jollibee|farialima|comentarios|relacionamentos",
+      "warhammer|primarch"
     ],
     "startsWith": [
+      "^(70|80|90|2000)s",
+      "^(aita|amithe|amiugly)",
+      "^ani(me|zone)",
+      "^(church|cult)_?of_?",
+      "^(marvel|mcu)",
+      "^poke(mon|collectors)",
       "^(genshin|honkai|zenless|wuthering|starrail)",
       "^wallstreet",
       "^(fc|ac|as|rc|sc|cd|ud|vfb|vfl|sv|tsv|1fc)[a-z0-9_]+$"
@@ -61,25 +79,25 @@
       "^(cowchop|cynicalbritofficial|filthyfrank|gamegrumps|h3h3(productions)?|ice_poseidon|idubbbz|jontron|kappa|livestreamfail|markiplier|nerdcubed|roosterteeth|rwby|sips|sourcefed|twobestfriendsplay)$"
     ],
     "politicsAndActivism": [
-      "^(antiwork|workreform|esist|altright|thenewright|whereisassange|economiccollapse|markmywords|getnoted|leopardsatemyface|leopards|bad_cop_no_donut|conspiracy|kotakuinaction|mensrights|mgtow|murica|sjwhate|theredpill)$"
+      "^(antiwork|workreform|esist|altright|thenewright|whereisassange|economiccollapse|markmywords|getnoted|leopardsatemyface|bad_cop_no_donut|conspiracy|kotakuinaction|mensrights|mgtow|murica|sjwhate|theredpill)$"
     ],
     "cringeAndDrama": [
-      "^(4panelcringe|amioverreacting|bywords|comedycemetery|comebacks|cringe|facepalm|forwardsfromgrandma|funnyandsad|gatekeeping|hittablefaces|iamverysmart|im14andthisisdeep|justneckbeardthings|lewronggeneration|lostredditor|madlads|mallninjashit|niceguys|optimistsunite|publicfreakout|quityourbullshit|rareinsults|therewasanattempt|trashy|tumblrinaction)$"
+      "^(4panelcringe|amioverreacting|bywords|comedycemetery|cringe|facepalm|forwardsfromgrandma|funnyandsad|gatekeeping|hittablefaces|iamverysmart|im14andthisisdeep|justneckbeardthings|lewronggeneration|lostredditor|madlads|mallninjashit|niceguys|optimistsunite|publicfreakout|quityourbullshit|rareinsults|therewasanattempt|trashy|tumblrinaction)$"
     ],
     "textAndAbsurd": [
       "^(4chan|coaxedintoasnafu|coaxed|creepypms|gaben|getmotivated|greentext|hmmm|kenm|knightsofpineapple|ledootgeneration|losercity|onetruegod|ooer|snorkblot|thathappened|tinder|whenthe|youdontsurf)$"
     ],
     "gaming": [
-      "^(2007scape|bannedfromclubpenguin|brawlstars|clashofclans|clashroyale|competitiveoverwatch|crusaderkings|destinythegame|dota2|elderscrolls|elderscrollsonline|elitedangerous|fallout|ffbraveexvius|ffxiv|ffxv|fireemblem|fireemblemheroes|forhonor|forhonorknights|fortnite|gaming|globaloffensive|guildwars2|halo|hearthstone|heroesofthestorm|kingdomhearts|leagueoflegends|magictcg|masseffect|minecraft|mountandblade|nba2k|nebbyinthebag|nikkemobile|nomansskythegame|paradoxplaza|paragon|pathofexile|playrust|pokemon|pokemongo|programmerhumor|puzzleanddragons|runescape|skyrim|smashbros|smite|starcitizen|starcraft|stellaris|streetfighter|summonerswar|terraria|touhou|warframe|witcher|xboxone|yugioh)$"
+      "^(2007scape|bannedfromclubpenguin|brawlstars|clashofclans|clashroyale|competitiveoverwatch|crusaderkings|destinythegame|dota2|elderscrolls|elderscrollsonline|elitedangerous|fallout|ffbraveexvius|ffxiv|ffxv|fireemblem|fireemblemheroes|forhonor|forhonorknights|gaming|globaloffensive|guildwars2|halo|hearthstone|heroesofthestorm|kingdomhearts|leagueoflegends|magictcg|masseffect|minecraft|mountandblade|nba2k|nebbyinthebag|nikkemobile|nomansskythegame|paradoxplaza|paragon|pathofexile|playrust|programmerhumor|puzzleanddragons|runescape|skyrim|smashbros|smite|starcitizen|starcraft|stellaris|streetfighter|summonerswar|terraria|touhou|warframe|witcher|xboxone|yugioh)$"
     ],
     "animeTvAndComics": [
-      "^(anime|asoiaf|bobsburgers|bojackhorseman|breakingbad|chainsawfolk|comics|dandadan|doctorwho|flashtv|hololive|lastofus|makingamurderer|mylittlepony|naruto|onepiece|onepunchman|rupaulsdragrace|samuraijack|shield|siliconvalleyhbo|southpark|stevenuniverse|strangerthings|survivor|the_dennis|thelastairbender|thewalkingdead|vanderpump|westworld)$"
+      "^(asoiaf|bobsburgers|bojackhorseman|breakingbad|chainsawfolk|comics|dandadan|doctorwho|flashtv|hololive|lastofus|makingamurderer|mylittlepony|naruto|onepiece|onepunchman|rupaulsdragrace|samuraijack|shield|siliconvalleyhbo|southpark|stevenuniverse|strangerthings|survivor|the_dennis|thelastairbender|thewalkingdead|westworld)$"
     ],
     "musicAndPopCulture": [
-      "^(bangtan|beatles|daftpunk|frankocean|gorillaz|kanye|kendricklamar|kpop|listentothis|monstercat|music|playboicarti|popculture|radiohead)$"
+      "^(bangtan|beatles|daftpunk|frankocean|gorillaz|kanye|kendricklamar|listentothis|monstercat|music|playboicarti|radiohead)$"
     ],
     "financeAndCrypto": [
-      "^(ayymd|bitcoin|cyberstuck|finance|millionairemakers|stonk)$"
+      "^(ayymd|bitcoin|cyberstuck|finance|millionairemakers)$"
     ],
     "lifestyleAndSelfies": [
       "^(askgaybros|atheism|beards|beauty|bodybuilding|daddit|exjw|exmormon|fashion|futurology|gaybros|gaybrosgonemild|gaymers|happy|kpics|lastimages|lgbt|loseit|mtf|nofap|shorthairedhotties|skincareaddiction|sneakers|standupshots|streetwear|subaru|supremeclothing|transtimelines|trees|vaporents|vegan)$"
@@ -91,7 +109,7 @@
       "^(atlanta|austin|australia|bayarea|boston|brasil|canada|chicago|china|cirkeltrek|dallas|denmark|denver|france|houston|ich_iel|japan|london|losangeles|melbourne|mexico|minnesota|montreal|newzealand|nyc|philadelphia|philippines|portland|romania|saltlakecity|sanfrancisco|scotland|seattle|suomi|sweden|sydney|texas|the_schulz|thenetherlands|toronto|unitedkingdom|vancouver|wales|washingtondc)$"
     ],
     "sportsLeagues": [
-      "^(afl|afcon|allsvenskan|baseball|boxing|bundesliga|championship|collegebasketball|concacaf|copaamerica|cricket|eliteserien|eredivisie|fantasyfootball|fifa|formula1|formula|hockey|jleague|kleague|laliga|leagueone|leaguetwo|ligamx|ligue1|mma|premierleague|primeiraliga|rugbyunion|seriea|sports|superettan|superligaen|usopencup|veikkausliiga|zweiteliga)$"
+      "^(afl|afcon|allsvenskan|baseball|boxing|bundesliga|championship|collegebasketball|concacaf|copaamerica|eliteserien|eredivisie|fantasyfootball|fifa|formula1|formula|hockey|jleague|kleague|laliga|leagueone|leaguetwo|ligamx|ligue1|mma|premierleague|primeiraliga|rugbyunion|seriea|superettan|superligaen|usopencup|veikkausliiga|zweiteliga)$"
     ],
     "usProAndCollegeTeams": [
       "^(angelsbaseball|astros|azdiamondbacks|braves|brewers|buccos|cardinals|coloradorockies|cubs|dodgers|kcroyals|letsgofish|mariners|minnesotatwins|motorcitykitties|nationals|newyorkmets|nyyankees|oaklandathletics|orioles|padres|phillies|reds|redsox|sfgiants|tampabayrays|texasrangers|torontobluejays|wahoostipi|whitesox)$",
