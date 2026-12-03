@@ -37,15 +37,16 @@
     "endsWith": [
       "(_irl|meirl|ik_ihe)$",
       "(circle_?jerk|snark)$",
-      "(4you|starterpacks?|mains|ph)$",
+      "(4you|starterpacks?|mains|rph|_ph)$",
       "(fc|united|rovers|wanderers|hotspur|albion|athletic|calcio|football|soccer)$"
     ],
     "containsAnywhere": [
       "^(?!dankchristianmemes).*?(memes?|dank|shitpost)",
       "politic|trump|drumpf|elon|musk|liberal|conservative|democrat|republican|sanders|bernie|clinton|libertarian|socialis[mt]|anarch",
       "peterexplains|explainthejoke",
-      "zzz|buddy|gta|leaks|nfl|salt",
-      "india|bolly|ollywood|bharat|kolly|mumbai|delhi|pune|maharashtra|cricket|ipl",
+      "zzz|buddy|gta|leaks|nfl",
+      "lowsodium|nosodium|saltfree|nosalt",
+      "^india(?!na|polis|jones)|india$|bolly|ollywood|bharat|kolly|mumbai|delhi|pune|maharashtra|cricket|ipl",
       "facebook|twitter|bluesky|linkedin|youtube|tiktok",
       "news",
       "diaries|sports|sto(c|n)k|official|fortnite",
@@ -53,7 +54,7 @@
       "nikki|umamusume|gacha|arknights|limbus",
       "cyberpunk|baldursgate|bg3|hollowknight|silksong|monsterhunter",
       "kitten|gatos|orangebraincell",
-      "taylor|swift|housewives|vanderpump|popculture|popheads|celeb|kpop",
+      "taylorswift|travisandtaylor|housewives|vanderpump|popculture|popheads|celeb|kpop",
       "nostalgia|millennials|xennials|genx|generation",
       "capitalis[mt]|epstein|ukraine|palestine|biden|leopards",
       "comebacks|murderedbywords|tumblr",
@@ -65,15 +66,19 @@
       "^(70|80|90|2000)s",
       "^(aita|amithe|amiugly)",
       "^ani(me|zone)",
+      "^cat($|_|s|distribution|help|reacts|loaf|pic|video)",
       "^(church|cult)_?of_?",
       "^(marvel|mcu)",
+      "^ph(?!oto|il|ys|on|ar|en|as|ob|al|oe|re|th|yt)",
       "^poke(mon|collectors)",
+      "^salt($|_|y|ier|mine)",
+      "^(classic)?wow(?!thissub|thanks|justwow)",
       "^(genshin|honkai|zenless|wuthering|starrail)",
       "^wallstreet",
       "^(fc|ac|as|rc|sc|cd|ud|vfb|vfl|sv|tsv|1fc)[a-z0-9_]+$"
     ],
     "exactMatch": [
-      "^(de|eve|wow|ufc|nba|nhl|mlb|mls|cfb|btc|lsd|see|osu|ps4|tf2|fo4|eu4|civ|asu|ecu|gmu|lsu|smu|tcu|ucf|usc|usf|vcu|wde|wfu|wsu)$"
+      "^(de|eve|ufc|nba|nhl|mlb|mls|cfb|btc|lsd|see|osu|ps4|tf2|fo4|eu4|civ|asu|ecu|gmu|lsu|smu|tcu|ucf|usc|usf|vcu|wde|wfu|wsu)$"
     ],
     "socialAndCreators": [
       "^(cowchop|cynicalbritofficial|filthyfrank|gamegrumps|h3h3(productions)?|ice_poseidon|idubbbz|jontron|kappa|livestreamfail|markiplier|nerdcubed|roosterteeth|rwby|sips|sourcefed|twobestfriendsplay)$"
