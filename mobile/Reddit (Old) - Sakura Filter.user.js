@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Sakura Reddit - Ultimate Edition with Keyword Filter
 // @namespace    https://github.com/Alucrud/TamperMonkeyCrap
-// @version      2.9.0
+// @version      2.12
 // @description  Clean anime-night app layout with remote JSON regex keyword and subreddit filters
 // @match        *://old.reddit.com/*
 // @updateURL    https://github.com/Alucrud/TamperMonkeyCrap/raw/refs/heads/main/mobile/Reddit%20(Old)%20-%20Sakura%20Filter.user.js
@@ -59,7 +59,23 @@
     return list;
   }
 
-  function compileFilters(list) {
+  function applyDefaultWordBoundaries(pattern) {
+    // Skip wrapping if the pattern is explicitly anchored at both ends
+    if (/^\^/.test(pattern) && /\$$/.test(pattern)) {
+      return pattern;
+    }
+
+    // Only apply leading/trailing \b when that edge can match a word character,
+    // so symbol-only rules like "<-" or "<~" still match properly.
+    var needsLeadingBoundary = !/^\^/.test(pattern) && !/^[^a-zA-Z0-9_\\([]/.test(pattern);
+    var needsTrailingBoundary = !/\$$/.test(pattern) && !/[^a-zA-Z0-9_\\)\]+*?}]$/.test(pattern);
+
+    var prefix = needsLeadingBoundary ? "\\b(?:" : "(?:";
+    var suffix = needsTrailingBoundary ? ")\\b" : ")";
+    return prefix + pattern + suffix;
+  }
+
+  function compileFilters(list, defaultWordBoundary) {
     var compiled = [];
     for (var i = 0; i < list.length; i++) {
       var item = list[i];
@@ -67,13 +83,17 @@
         compiled.push(item);
       } else if (typeof item === "string" && item.length > 0) {
         var slashMatch = item.match(/^\/(.+)\/([gimsuy]*)$/);
+        var rawPattern = slashMatch ? slashMatch[1] : item;
+        var flags = slashMatch
+          ? (slashMatch[2].indexOf("i") === -1 ? slashMatch[2] + "i" : slashMatch[2])
+          : "i";
+
+        var finalPattern = defaultWordBoundary
+          ? applyDefaultWordBoundaries(rawPattern)
+          : rawPattern;
+
         try {
-          if (slashMatch) {
-            var flags = slashMatch[2].indexOf("i") === -1 ? slashMatch[2] + "i" : slashMatch[2];
-            compiled.push(new RegExp(slashMatch[1], flags));
-          } else {
-            compiled.push(new RegExp(item, "i"));
-          }
+          compiled.push(new RegExp(finalPattern, flags));
         } catch (e) {
           compiled.push(item.toLowerCase());
         }
@@ -88,8 +108,9 @@
     var rawKeywords = extractFilterEntries(data.keywordCategories || data.keywords);
     var rawSubreddits = extractFilterEntries(data.subredditCategories || data.subreddits);
 
-    compiledKeywords = compileFilters(rawKeywords);
-    compiledSubreddits = compileFilters(rawSubreddits);
+    // Post keywords default to \b word boundaries; subreddits default to substring/regex match
+    compiledKeywords = compileFilters(rawKeywords, true);
+    compiledSubreddits = compileFilters(rawSubreddits, false);
     return true;
   }
 
@@ -223,9 +244,10 @@
     "  --radius:      16px;",
     "  --font: 'M PLUS Rounded 1c', 'Hiragino Maru Gothic ProN', system-ui, sans-serif;",
     "}",
-    "/* Base layout */",
+    "/* Base layout & Disable Push-Down Tap Animations */",
     "html, body { background: var(--ink) !important; color: var(--cream) !important; font-family: var(--font) !important; font-size: 16px !important; line-height: 1.55 !important; margin: 0 !important; }",
     ".content[role='main'], .content { background: var(--ink) !important; max-width: 520px !important; margin: 0 auto !important; padding: 8px 10px 96px !important; box-sizing: border-box !important; }",
+    "#siteTable .thing.link:active, a:active, button:active, .btn:active { transform: none !important; top: 0 !important; }",
 
     "/* Hidden posts filter rule */",
     "#siteTable .thing.link.sakura-filtered-post { display: none !important; }",
@@ -290,8 +312,7 @@
     ".thing .domain { display: none !important; }",
 
     "/* Feed & Post Cards Base */",
-    "#siteTable .thing.link { display: block !important; background: var(--ink-soft) !important; border: 1px solid var(--line) !important; border-radius: var(--radius) !important; margin: 0 0 12px !important; padding: 14px 14px 10px !important; transition: transform .15s ease, border-color .15s ease; }",
-    "#siteTable .thing.link:active { transform: scale(.985); }",
+    "#siteTable .thing.link { display: block !important; background: var(--ink-soft) !important; border: 1px solid var(--line) !important; border-radius: var(--radius) !important; margin: 0 0 12px !important; padding: 14px 14px 10px !important; transition: border-color .15s ease; }",
     "#siteTable .thing.link:hover { border-color: var(--sakura-dim) !important; }",
 
     "/* Self-Post Text Box Dark Theme Fix */",
@@ -304,9 +325,12 @@
     ".thing .midcol .score.dislikes { color: var(--glow) !important; }",
     ".arrow { transform: scale(1.35); margin: 0 2px !important; }",
 
-    "/* Thumbnail (Floated Left) */",
-    ".thing .thumbnail { float: left !important; border-radius: 12px !important; overflow: hidden; margin: 0 12px 4px 0 !important; width: 70px !important; height: auto !important; }",
-    ".thing .thumbnail img { border-radius: 12px !important; width: 100% !important; height: auto !important; }",
+    "/* Thumbnail (Floated Left) + Expand Indicator */",
+    ".thing .thumbnail { position: relative; float: left !important; border-radius: 12px !important; overflow: hidden; margin: 0 12px 4px 0 !important; width: 70px !important; height: auto !important; border: 2px solid transparent !important; transition: border-color .2s ease, box-shadow .2s ease; }",
+    ".thing .thumbnail img { display: block; border-radius: 10px !important; width: 100% !important; height: auto !important; }",
+    ".thing .thumbnail.sakura-thumb-expanded { border-color: var(--sakura) !important; box-shadow: 0 0 0 2px rgba(255, 143, 184, .28) !important; }",
+    "@keyframes sakuraThumbPulse { 0% { box-shadow: 0 0 0 0 rgba(255, 143, 184, .75); } 100% { box-shadow: 0 0 0 12px rgba(255, 143, 184, 0); } }",
+    ".thing .thumbnail.sakura-thumb-pulse { animation: sakuraThumbPulse .38s ease-out; }",
 
     "/* Entry Content (Title & Tagline) */",
     ".thing .entry { display: block !important; overflow: visible !important; margin: 0 !important; padding: 0 !important; }",
@@ -325,10 +349,27 @@
     ".thing .flat-list.buttons li a.mute-sub-btn { border-color: var(--glow) !important; color: var(--glow) !important; }",
     ".thing .flat-list.buttons li a.copy-clean-link-btn { border-color: var(--sakura-dim) !important; color: var(--cream) !important; }",
 
-    "/* Expanded Media */",
-    ".thing .expando { clear: left !important; margin-left: 0 !important; padding-top: 10px !important; width: 100% !important; box-sizing: border-box !important; }",
+    "/* Expanded Media & Expand/Collapse Animations */",
+    ".thing .expando { clear: left !important; margin-left: 0 !important; padding-top: 10px !important; width: 100% !important; box-sizing: border-box !important; transform-origin: top left; }",
+    "@keyframes sakuraExpandoOpen { 0% { opacity: 0; transform: translateY(-10px) scale(.97); } 100% { opacity: 1; transform: translateY(0) scale(1); } }",
+    ".thing .expando.sakura-expando-opening { animation: sakuraExpandoOpen .26s cubic-bezier(.22, 1, .36, 1) forwards; }",
+    ".thing .expando.sakura-expando-closing { overflow: hidden !important; opacity: 0 !important; transform: translateY(-10px) scale(.97) !important; max-height: 0 !important; padding-top: 0 !important; transition: max-height .22s ease-in, opacity .18s ease-in, transform .22s ease-in, padding-top .22s ease-in !important; }",
     ".expando *, .media-preview, .media-preview-content, .video-player, .no-constraints-when-pinned { min-width: 0 !important; max-width: 100% !important; box-sizing: border-box !important; }",
     ".expando img, .expando video, .expando iframe { width: 100% !important; height: auto !important; border-radius: 12px; margin: 0 !important; }",
+
+    "/* Gallery Navigation & Image-Only Edge Tap Zones */",
+    ".media-gallery .gallery-navigation { position: relative !important; z-index: 30 !important; display: flex !important; flex-wrap: wrap !important; align-items: center !important; justify-content: space-between !important; gap: 8px !important; margin: 6px 0 10px !important; }",
+    ".media-gallery .gallery-nav-back, .media-gallery .gallery-nav-next, .media-gallery [class*='gallery-nav-'] { display: inline-flex !important; align-items: center !important; justify-content: center !important; min-width: 104px !important; min-height: 44px !important; padding: 10px 16px !important; font-size: 14px !important; font-weight: 800 !important; background: var(--ink-raise) !important; color: var(--sakura) !important; border: 1px solid var(--sakura-dim) !important; border-radius: 999px !important; cursor: pointer !important; user-select: none !important; text-decoration: none !important; }",
+    ".media-gallery .gallery-navigation a, .media-gallery .gallery-navigation button { color: var(--glow) !important; font-weight: 700 !important; font-size: 13px !important; text-transform: lowercase !important; }",
+    ".media-gallery .gallery-nav-back, .media-gallery .gallery-nav-next { color: var(--sakura) !important; font-size: 14px !important; }",
+    ".media-gallery .gallery-nav-back[disabled], .media-gallery .gallery-nav-next[disabled], .media-gallery .disabled { opacity: 0.35 !important; pointer-events: none !important; }",
+    ".media-gallery .gallery-item-count, .media-gallery [class*='count'] { color: var(--cream) !important; font-weight: 800 !important; font-size: 13px !important; }",
+    ".sakura-gallery-stage { position: relative !important; width: 100% !important; }",
+    ".sakura-gallery-tap-zone { position: absolute; top: 0; bottom: 0; width: 38%; z-index: 20; display: flex; align-items: center; cursor: pointer; -webkit-tap-highlight-color: transparent; user-select: none; }",
+    ".sakura-gallery-tap-prev { left: 0; justify-content: flex-start; padding-left: 8px; }",
+    ".sakura-gallery-tap-next { right: 0; justify-content: flex-end; padding-right: 8px; }",
+    ".sakura-gallery-tap-zone span { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 48px; border-radius: 999px; background: rgba(19, 17, 28, .48); border: 1px solid rgba(255, 143, 184, .35); color: var(--cream); font-size: 22px; font-weight: 800; line-height: 1; }",
+    ".sakura-gallery-tap-zone.is-disabled { opacity: 0.15; pointer-events: none; }",
 
     "/* Comments & Compact Mobile Indentation */",
     ".commentarea, .panestack-title, .menuarea { background: transparent !important; border-color: var(--line) !important; margin: 0 !important; }",
@@ -509,8 +550,53 @@
   }
 
   /* ==========================================================================
-     6. MAIN POST PROCESSING & FILTERING LOOP
+     6. EXPANDO ANIMATION HELPER & POST PROCESSING LOOP
      ========================================================================== */
+  function pulseThumbnail(thumbEl, isExpanded) {
+    if (!thumbEl) return;
+    thumbEl.classList.toggle("sakura-thumb-expanded", !!isExpanded);
+    thumbEl.classList.remove("sakura-thumb-pulse");
+    void thumbEl.offsetWidth;
+    thumbEl.classList.add("sakura-thumb-pulse");
+  }
+
+  function triggerAnimatedExpando(post, expandoBtn, thumbnailLink) {
+    if (!expandoBtn) return;
+    if (post.getAttribute("data-sakura-animating") === "1") return;
+
+    var expando = post.querySelector(".expando");
+    var isCurrentlyExpanded = expandoBtn.classList.contains("expanded") && expando && expando.offsetParent !== null;
+
+    if (!isCurrentlyExpanded) {
+      pulseThumbnail(thumbnailLink, true);
+      expandoBtn.click();
+      var targetExpando = post.querySelector(".expando");
+      if (targetExpando) {
+        targetExpando.classList.remove("sakura-expando-closing", "sakura-expando-opening");
+        targetExpando.style.maxHeight = "";
+        void targetExpando.offsetWidth;
+        targetExpando.classList.add("sakura-expando-opening");
+        setTimeout(function () {
+          targetExpando.classList.remove("sakura-expando-opening");
+        }, 280);
+      }
+    } else {
+      post.setAttribute("data-sakura-animating", "1");
+      pulseThumbnail(thumbnailLink, false);
+      expando.classList.remove("sakura-expando-opening");
+      expando.style.maxHeight = expando.offsetHeight + "px";
+      void expando.offsetWidth;
+      expando.classList.add("sakura-expando-closing");
+
+      setTimeout(function () {
+        expando.classList.remove("sakura-expando-closing");
+        expando.style.maxHeight = "";
+        post.removeAttribute("data-sakura-animating");
+        expandoBtn.click();
+      }, 220);
+    }
+  }
+
   function recheckAllPosts() {
     if (document.body.classList.contains("comments-page")) return;
     var posts = document.querySelectorAll(".thing.link");
@@ -630,7 +716,7 @@
         }
       }
 
-      // Link Routing & Expando Logic
+      // Link Routing & Animated Expando Logic
       if (titleLink && commentsLink) {
         titleLink.href = commentsLink.href;
         titleLink.removeAttribute("data-outbound-url");
@@ -645,14 +731,17 @@
       if (thumbnailImg) {
         if (expandoBtn) {
           expandoBtn.style.display = "none";
+          if (expandoBtn.classList.contains("expanded")) {
+            thumbnailLink.classList.add("sakura-thumb-expanded");
+          }
           thumbnailLink.href = "javascript:void(0);";
-          thumbnailLink.onclick = (function (btn) {
+          thumbnailLink.onclick = (function (postEl, btn, thumbEl) {
             return function (e) {
               e.preventDefault();
               e.stopPropagation();
-              btn.click();
+              triggerAnimatedExpando(postEl, btn, thumbEl);
             };
-          })(expandoBtn);
+          })(post, expandoBtn, thumbnailLink);
         } else if (commentsLink && thumbnailLink) {
           thumbnailLink.href = commentsLink.href;
         }
@@ -661,14 +750,141 @@
           expandoBtn.style.display = "block";
           expandoBtn.style.float = "left";
           expandoBtn.style.margin = "4px 12px 4px 0";
+          expandoBtn.addEventListener("click", (function (postEl, btn) {
+            return function () {
+              if (btn.classList.contains("collapsed")) {
+                var targetExpando = postEl.querySelector(".expando");
+                if (targetExpando) {
+                  targetExpando.classList.remove("sakura-expando-closing", "sakura-expando-opening");
+                  void targetExpando.offsetWidth;
+                  targetExpando.classList.add("sakura-expando-opening");
+                  setTimeout(function () {
+                    targetExpando.classList.remove("sakura-expando-opening");
+                  }, 280);
+                }
+              }
+            };
+          })(post, expandoBtn));
         }
       }
     }
   }
 
   /* ==========================================================================
-     7. INLINE COMMENT IMAGE VIEWING
+     7. GALLERY EDGE-TAP ZONES, LABELS & INLINE COMMENT IMAGE VIEWING
      ========================================================================== */
+  function normalizeGalleryLabels(gallery) {
+    var nodes = gallery.querySelectorAll("button, a, span");
+    for (var i = 0; i < nodes.length; i++) {
+      var el = nodes[i];
+      if (el.children.length === 0 && /back\s+to\s+grid\s+view/i.test(el.textContent)) {
+        el.textContent = "grid view";
+      }
+    }
+  }
+
+  function syncGalleryZoneStates(gallery) {
+    normalizeGalleryLabels(gallery);
+
+    var prevBtn = gallery.querySelector(".gallery-nav-back, .gallery-nav-prev, [data-action='prev'], [class*='prev'], [class*='back']");
+    var nextBtn = gallery.querySelector(".gallery-nav-next, [data-action='next'], [class*='next']");
+    var prevZone = gallery.querySelector(".sakura-gallery-tap-prev");
+    var nextZone = gallery.querySelector(".sakura-gallery-tap-next");
+
+    // Detect grid view (multiple tiles visible or grid class active) and hide edge tap zones so thumbnails remain clickable
+    var tiles = gallery.querySelectorAll(".gallery-tile");
+    var visibleTiles = 0;
+    for (var i = 0; i < tiles.length; i++) {
+      if (tiles[i].offsetParent !== null && tiles[i].offsetHeight > 0) {
+        visibleTiles++;
+      }
+    }
+    var isGridView = gallery.classList.contains("grid-view") || gallery.classList.contains("grid") || visibleTiles > 1;
+
+    if (prevZone) {
+      prevZone.style.display = isGridView ? "none" : "flex";
+      var prevDisabled = !prevBtn || prevBtn.disabled || prevBtn.classList.contains("disabled") || prevBtn.style.display === "none";
+      prevZone.classList.toggle("is-disabled", prevDisabled);
+    }
+    if (nextZone) {
+      nextZone.style.display = isGridView ? "none" : "flex";
+      var nextDisabled = !nextBtn || nextBtn.disabled || nextBtn.classList.contains("disabled") || nextBtn.style.display === "none";
+      nextZone.classList.toggle("is-disabled", nextDisabled);
+    }
+  }
+
+  function processGalleries() {
+    var galleries = document.querySelectorAll(".media-gallery, .gallery-preview");
+
+    for (var i = 0; i < galleries.length; i++) {
+      var gallery = galleries[i];
+
+      if (gallery.classList.contains("sakura-gallery-enhanced")) {
+        syncGalleryZoneStates(gallery);
+        continue;
+      }
+      gallery.classList.add("sakura-gallery-enhanced");
+
+      // Find or create the image-only stage container so arrows never sit on top of .gallery-navigation
+      var imageStage = gallery.querySelector(".gallery-tiles");
+      if (!imageStage) {
+        var directTiles = gallery.querySelectorAll(":scope > .gallery-tile");
+        if (directTiles.length > 0) {
+          imageStage = document.createElement("div");
+          imageStage.className = "sakura-gallery-stage";
+          directTiles[0].parentNode.insertBefore(imageStage, directTiles[0]);
+          for (var t = 0; t < directTiles.length; t++) {
+            imageStage.appendChild(directTiles[t]);
+          }
+        } else {
+          imageStage = gallery;
+        }
+      }
+
+      imageStage.classList.add("sakura-gallery-stage");
+
+      var prevZone = document.createElement("div");
+      prevZone.className = "sakura-gallery-tap-zone sakura-gallery-tap-prev";
+      prevZone.innerHTML = "<span>&#8249;</span>";
+      prevZone.onclick = (function (gal) {
+        return function (e) {
+          e.preventDefault();
+          e.stopPropagation();
+          var prevBtn = gal.querySelector(".gallery-nav-back, .gallery-nav-prev, [data-action='prev'], [class*='prev'], [class*='back']");
+          if (prevBtn && !prevBtn.disabled && !prevBtn.classList.contains("disabled")) {
+            prevBtn.click();
+            setTimeout(function () { syncGalleryZoneStates(gal); }, 30);
+          }
+        };
+      })(gallery);
+
+      var nextZone = document.createElement("div");
+      nextZone.className = "sakura-gallery-tap-zone sakura-gallery-tap-next";
+      nextZone.innerHTML = "<span>&#8250;</span>";
+      nextZone.onclick = (function (gal) {
+        return function (e) {
+          e.preventDefault();
+          e.stopPropagation();
+          var nextBtn = gal.querySelector(".gallery-nav-next, [data-action='next'], [class*='next']");
+          if (nextBtn && !nextBtn.disabled && !nextBtn.classList.contains("disabled")) {
+            nextBtn.click();
+            setTimeout(function () { syncGalleryZoneStates(gal); }, 30);
+          }
+        };
+      })(gallery);
+
+      gallery.addEventListener("click", (function (gal) {
+        return function () {
+          setTimeout(function () { syncGalleryZoneStates(gal); }, 30);
+        };
+      })(gallery));
+
+      imageStage.appendChild(prevZone);
+      imageStage.appendChild(nextZone);
+      syncGalleryZoneStates(gallery);
+    }
+  }
+
   function processCommentImages() {
     var commentLinks = document.querySelectorAll(".comment .usertext-body .md a:not(.sakura-img-checked)");
 
@@ -851,11 +1067,13 @@
 
   /* Run initially on load */
   processPosts();
+  processGalleries();
   processCommentImages();
   fetchRemoteFilters(false, null);
 
   var observer = new MutationObserver(function () {
     processPosts();
+    processGalleries();
     processCommentImages();
   });
   observer.observe(document.body, { childList: true, subtree: true });
